@@ -50,6 +50,7 @@ command()
 	    else if (count)
 		ch = countch;
 	    else {
+		rg_safe();
 		ch = readchar();
 		if(mpos != 0 && !running) /* Erase message if its there */
 		    msg("");
@@ -192,7 +193,7 @@ command()
 			msg("Not wizard any more");
 		    }
 		    else {
-			if (wizard = passwd()) {
+			if (wizard = rg_passwd()) {
 			    msg("Hello Mister Wizard!!!!!");
 			    waswizard = TRUE;
 			}
@@ -369,7 +370,7 @@ quit()
 	clear();
 	move(LINES-1, 0);
 	draw(stdscr);
-	score(purse, 1);
+	score(purse, 1, 0);
 	byebye(0);
     }
     else {
@@ -599,6 +600,15 @@ shell()
     wclear(hw);
     wmove(hw, LINES-1, 0);
     draw(hw);
+    /*
+     * A saved game being played back runs no shell and leaves the
+     * terminal alone: it only takes the keys that ended the one it ran
+     */
+    if (rg_playing()) {
+	wait_for('\n');
+	restscr(cw);
+	return;
+    }
     endwin();
     in_shell = TRUE;
     fflush(stdout);

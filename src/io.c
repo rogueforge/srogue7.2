@@ -124,9 +124,12 @@ readchar()
 {
     char c;
 
+    if (rg_replay(&c))
+	return c;
     fflush(stdout);
     while (read(0, &c, 1) < 0)
 	continue;
+    rg_key(c);
     return c;
 }
 

@@ -19,10 +19,10 @@ typedef struct stat STAT;
 STAT sbuf;
 
 /*
- * save_game:
- *	Save the current game
+ * save_it:
+ *	Ask where to save the current game, and save it
  */
-save_game()
+save_it()
 {
 	reg FILE *savef;
 	reg int c;
@@ -32,7 +32,7 @@ save_game()
 	if (file_name[0] != NULL) {
 	    msg("Save file (%s)? ", file_name);
 	    do {
-		c = lower(getchar());
+		c = lower(readchar());
 		if(c == ESCAPE) {
 		    msg("");
 		    return FALSE;
@@ -48,6 +48,11 @@ save_game()
 	if(get_str(buf, cw) == QUIT) {
 	    msg("");
 	    return FALSE;
+	}
+	if (buf[0] == '~' && strlen(home) + strlen(buf) < LINLEN) {
+	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
+	    strcpy(buf, home);		/* a file in the home directory */
+	    strcat(buf, prbuf);
 	}
 	strcpy(file_name, buf);
 gotfile:
@@ -68,7 +73,7 @@ gotfile:
 
 /*
  * auto_save:
- *	Automatically save a game
+ *	End the game on a signal.  Only an S saves the game.
  */
 auto_save()
 {
@@ -77,6 +82,9 @@ auto_save()
 
 	for (i = 0; i < NSIG; i++)
 		signal(i, SIG_IGN);
+	if (rg_playing())	/* a file being played back is cut short */
+		rg_refuse("Sorry, saved game was not played back.");
+	file_name[0] = NULL;	/* only an S saves the game */
 	setuid(getuid());
 	setgid(getgid());
 	umask(022);
@@ -95,6 +103,7 @@ reg FILE *savef;
 {
 	wclear(hw);
 	draw(hw);
+#ifdef notdef
 	fstat(fileno(savef), &sbuf);
 	fwrite("junk", 1, 5, savef);
 	fseek(savef, 0L, 0);
@@ -103,6 +112,10 @@ reg FILE *savef;
 #endif
 	encwrite(version,(unsigned int)(sbrk(0) - version), savef);
 	fclose(savef);
+#else
+	rg_save(savef);
+	fclose(savef);
+#endif
 }
 
 /*
@@ -132,8 +145,11 @@ char **envp;
 
 	fstat(inf, &sbuf2);
 	fflush(stdout);
-	brk(version + sbuf2.st_size);
 	lseek(inf, 0L, 0);
+	if (!rg_load(inf, (long) sbuf2.st_size))
+		return FALSE;
+#ifdef notdef
+	brk(version + sbuf2.st_size);
 	if (wizard)	/* don't do checks if '-w' flag was specified */
 		encread(version, (unsigned int) sbuf2.st_size, inf);
 	else {
@@ -155,14 +171,17 @@ char **envp;
 	 */
 	mpos = 0;
 	mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
+#endif
 	/*
 	 * defeat multiple restarting from the same place
 	 */
-	if (!wizard) {
-	    if (sbuf2.st_nlink != 1) {
+	if (!wizard && !rg_checking()) {
+	    if (sbuf2.st_nlink != 1 || (lstat(file, &sbuf) >= 0
+	      && (sbuf.st_mode & S_IFMT) == S_IFLNK)) {
 		printf("Cannot restore from a linked file\n");
 		return FALSE;
 	    }
+#ifdef notdef
 	    else {
 		while((pid = fork()) < 0)
 			sleep(1);
@@ -180,6 +199,7 @@ char **envp;
 		    }
 		}
 	    }
+#endif
 	}
 	environ = envp;
 #ifdef notdef
@@ -196,11 +216,14 @@ char **envp;
 	    setterm(Def_term);
 #endif
 	strcpy(file_name, file);
+#ifdef notdef
 	setup();
 	clearok(curscr, TRUE);
 	touchwin(cw);
 	srand(getpid());
 	playit();
+#endif
+	return rg_play(file, inf, sbuf2.st_mtime);
 }
 
 /*

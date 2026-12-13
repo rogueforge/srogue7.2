@@ -102,6 +102,8 @@ int amount, aflag;
     struct object *obj;
     char *packend, ch;
 
+    if (!rg_result(amount, aflag, monst))
+	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGINT, byebye);
     if(aflag == 0 || aflag == 1) {
 	if(aflag) packend = "when you chickened out";
@@ -259,7 +261,7 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0,spacemsg);
     refresh();
-    wait_for(' ');
+    rg_space();
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;
@@ -275,13 +277,13 @@ total_winner()
 	    cnt = 1;
 	    mvaddstr(LINES - 1, 0, morestr);
 	    refresh();
-	    wait_for(' ');
+	    rg_space();
 	    clear();
 	}
     }
     mvprintw(cnt + 1,0,"---  %5d  Gold Pieces  ---",oldpurse);
     refresh();
-    score(purse, 2);
+    score(purse, 2, 0);
     byebye(0);
 }
 

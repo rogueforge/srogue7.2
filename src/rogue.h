@@ -82,6 +82,17 @@
 #define ce(a, b) ((a).x == (b).x && (a).y == (b).y)
 #define draw(window) wrefresh(window)
 
+/*
+ * While a saved game is played back, nothing is drawn: see rg.c
+ */
+#undef refresh
+#define refresh()	rg_wrefresh(stdscr)
+#define wrefresh(win)	rg_wrefresh(win)
+#undef erasechar
+#define erasechar()	rg_erasechar()
+#undef killchar
+#define killchar()	rg_killchar()
+
 #define hero player.t_pos
 #define pstats player.t_stats
 #define pack player.t_pack

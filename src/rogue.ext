@@ -18,6 +18,7 @@ EXTINT chkstairs(), rollwand(), swander(), notslow(), notfight();
 EXTINT rchg_str(), stomach(), doctor(), runners(), status(), rnd();
 EXTINT prntfile(), quit(), auto_save(), endit(), unconfuse(), sapem();
 EXTINT byebye();
+EXTBOOL save_game();
 EXTINT noteth(), notregen(), notinvinc(), unsee(), nohaste();
 EXTBOOL running, nochange, after, inwhgt, isfight, firstmove, keyhit;
 EXTBOOL wizard, waswizard, in_shell, amulet, door_stop, playing, pooltelep;

@@ -16,6 +16,9 @@
 #endif
 #include "rogue.ext"
 
+extern long lrand48();		/* the random numbers, as rg.c can */
+extern void srand48();		/* see where they have got to */
+
 #ifdef CHECKTIME
 static int num_checks;		/* times we've gone over in checkout() */
 #endif
@@ -61,7 +64,7 @@ char **envp;
 
 	if(argc >= 2 && strcmp(argv[1], "-s") == 0) {
 		waswizard = TRUE;
-		score(0, -1);
+		score(0, -1, 0);
 		exit(0);
 	}
 	if(argc >= 2 && author() && strcmp(argv[1],"-a") == 0) {
@@ -122,11 +125,12 @@ char **envp;
 	}
 #endif
 	if (argc == 2)
-		if(!restore(argv[1], envp)) /* NOTE: NEVER RETURNS */
+		if(!restore(argv[1], envp)) /* NOTE: NOW RETURNS */
 			exit(1);
 
-	dnum = (wizard && getenv("SEED") != NULL ?
-		atoi(getenv("SEED")) : lowtime + getpid());
+	if (!rg_playing())		/* or the dungeon of the saved game */
+		dnum = (wizard && getenv("SEED") != NULL ?
+			atoi(getenv("SEED")) : lowtime + getpid());
 	if(wizard)
 	    printf("Hello %s, welcome to dungeon #%d", whoami, dnum);
 	else
@@ -134,7 +138,7 @@ char **envp;
 		   whoami);
 	fflush(stdout);
 	seed = dnum;
-	srand(seed);			/* init rnd number gen */
+	srand48(seed);			/* init rnd number gen */
 	signal(SIGINT,endit);		/* just in case */
 	signal(SIGQUIT,endit);
 	init_player();			/* Roll up the rogue */
@@ -298,6 +302,8 @@ char *s;
 byebye(how)
 int how;
 {
+	if (rg_playing())	/* a file being played back is cut short */
+		rg_refuse("Sorry, saved game was not played back.");
 	if (!isendwin())	/* curses gives the terminal back */
 		endwin();
 	exit(how);		/* exit like flag says */
@@ -317,7 +323,7 @@ reg int range;
 	if (range == 0)
 		wh = 0;
 	else
-		wh = abs(rand() % range);
+		wh = abs(lrand48() % range);
 	return (wh);
 }
 
@@ -414,7 +420,7 @@ playit()
 	/*
 	 * parse environment declaration of options
 	 */
-	if ((opts = getenv("ROGUEOPTS")) != NULL)
+	if (!rg_playing() && (opts = getenv("ROGUEOPTS")) != NULL)
 		parse_opts(opts);
 
 	oldpos = hero;

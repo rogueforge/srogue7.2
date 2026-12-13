@@ -227,7 +227,7 @@ reg struct thing *mp;
 			mp = NULL;
 			if (sobj->o_count > 1 && sobj->o_group == 0) {
 				reg int oc;
-				oc = sobj->o_count--;
+				oc = --sobj->o_count;
 				sobj->o_count = 1;
 				msg("She stole %s!", inv_name(sobj, TRUE));
 				sobj->o_count = oc;

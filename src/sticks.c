@@ -424,6 +424,8 @@ bool gotdir;
 			}
 			ll = find_mons(m2,m1);
 			if (ll != NULL) {
+			    lt = THINGPTR(ll);
+			    free_list(lt->t_pack);
 			    detach(mlist,ll);
 			    discard(ll);
 			    mvwaddch(mw,m2,m1,' ');

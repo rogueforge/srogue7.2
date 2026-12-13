@@ -136,7 +136,10 @@ int amount, aflag;
     if ((fd = scorefd) < 0)
 	return;
     lseek(fd, 0L, 0);
-    outf = fdopen(fd, "w");
+    if ((outf = fdopen(fd, "w")) == NULL) {
+	close(fd);
+	return;
+    }
 
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
 	scp->sc_score = 0;

@@ -8,6 +8,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <signal.h>
+#include <fcntl.h>
 #include "rogue.h"
 #include "rogue.ext"
 
@@ -25,7 +26,7 @@ STAT sbuf;
 save_it()
 {
 	reg FILE *savef;
-	reg int c;
+	reg int c, fd;
 	char buf[LINLEN];
 
 	mpos = 0;
@@ -59,8 +60,22 @@ gotfile:
 	setuid(getuid());	/* restore id for writing file */
 	setgid(getgid());
 	umask(022);
-	if ((savef = fopen(file_name, "w")) == NULL) {
+	/*
+	 * Nobody but the player may read or write the file, from the
+	 * moment it is there.  A regular file in the way is removed;
+	 * anything else under the name, a link among them, is neither
+	 * written to nor written through.
+	 */
+	if (stat(file_name, &sbuf) >= 0 && (sbuf.st_mode & S_IFMT) == S_IFREG)
+	    unlink(file_name);
+	if ((fd = open(file_name, O_WRONLY|O_CREAT|O_EXCL, 0400)) < 0) {
 	    msg(strerror(errno));
+	    return FALSE;
+	}
+	if ((savef = fdopen(fd, "w")) == NULL) {
+	    msg(strerror(errno));
+	    close(fd);
+	    unlink(file_name);
 	    return FALSE;
 	}
 	/*

@@ -180,13 +180,15 @@ bool treas;
 
 wanderer()
 {
-    reg int i, ch;
+    reg int i, ch, cnt = 0;
     reg struct room *rp, *hr = roomin(&hero);
     reg struct linked_list *item;
     reg struct thing *tp;
     struct coord cp;
 
     do {
+	if (cnt++ >= 500)
+	    return;
 	i = rnd_room();
 	if ((rp = &rooms[i]) == hr)
 	    continue;

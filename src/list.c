@@ -103,7 +103,7 @@ int size;
     register char *space = ALLOC(size);
 
     if (space == NULL) {
-	sprintf(errbuf,"Rogue ran out of memory (%ld).",sbrk(0));
+	sprintf(errbuf,"Rogue ran out of memory (%ld).",(long) sbrk(0));
 	debug(errbuf);
 	fatal(errbuf);
     }

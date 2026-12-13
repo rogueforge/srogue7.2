@@ -94,7 +94,7 @@ WINDOW *awin;
      */
     for (sp = buf; (c=readchar()) != '\n' && c != '\r' && c != ESCAPE;
       wclrtoeol(awin), draw(awin)) {
-	if (( (int)sp - (int)buf ) >= 50) {
+	if (sp - buf >= 50) {
 	    *sp = NULL;			/* line was too long */
 	    strcpy(opt,buf);
 	    mvwaddstr(awin, 0, 0, "Name was truncated --More--");

@@ -6,6 +6,8 @@
  */
 
 #include <signal.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 #include <pwd.h>
 #include <fcntl.h>
 #include "mach_dep.h"
@@ -332,6 +334,7 @@ char *s;
 open_score()
 {
 	int uid = getuid(), gid = getgid(), i;
+	struct stat sbuf, sbuf2;
 
 	/*
 	 * The score file must not take the place of stdin, stdout or
@@ -341,7 +344,21 @@ open_score()
 		continue;
 	if (i >= 3)
 		close(i);
-	scorefd = open(SCOREFILE, O_RDWR);
+	/*
+	 * Scores are kept only in a plain file with one link, and only in
+	 * the file looked at.  It is opened without waiting, so that a
+	 * pipe put in its place cannot hold the game before it is turned
+	 * away.
+	 */
+	if (lstat(SCOREFILE, &sbuf) < 0 || (sbuf.st_mode & S_IFMT) != S_IFREG
+	  || sbuf.st_nlink != 1)
+		scorefd = -1;
+	else if ((scorefd = open(SCOREFILE, O_RDWR|O_NONBLOCK)) >= 0
+	  && (fstat(scorefd, &sbuf2) < 0 || sbuf2.st_dev != sbuf.st_dev
+	  || sbuf2.st_ino != sbuf.st_ino)) {
+		close(scorefd);			/* not the file looked at */
+		scorefd = -1;
+	}
 	if ((setregid(gid, gid) < 0 || setreuid(uid, uid) < 0)
 	  && (getegid() != gid || geteuid() != uid)) {
 		perror("srogue");

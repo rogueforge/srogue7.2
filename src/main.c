@@ -149,7 +149,7 @@ char **envp;
 	    printf("Check TERM in environment.\n");
 	    byebye(1);
 	}
-	if (LINES < 20 || COLS < 80) {
+	if (LINES < 24 || COLS < 80) {
 	    printf("\nERROR: screen size too small\n");
 	    byebye(1);
 	}

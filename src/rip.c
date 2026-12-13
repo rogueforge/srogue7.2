@@ -157,7 +157,7 @@ int amount, aflag;
     bool keep, locked = TRUE, edit = FALSE, small;
     char *why = "was kept locked";
     struct rlimit lim;
-    sigset_t set, oset;
+    sigset_t set, oset, emask;
     void (*oquit)();
 
     if (!rg_result(amount, aflag, monst))
@@ -197,9 +197,13 @@ int amount, aflag;
      */
     small = getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < sizeof top_ten;
     keep = !waswizard && aflag != -1 && !small;
-    if (aflag != -1) {		/* an ending: no ^C or ^\ until it is kept */
+    if (aflag != -1) {		/* nothing ends it before it is kept */
 	signal(SIGINT, SIG_IGN);
 	oquit = signal(SIGQUIT, SIG_IGN);
+	sigemptyset(&set);
+	sigaddset(&set, SIGHUP);
+	sigaddset(&set, SIGTERM);
+	sigprocmask(SIG_BLOCK, &set, &emask);
     }
 again:
     if (keep)
@@ -262,7 +266,8 @@ again:
 	    signal(SIGINT, byebye);
 	    signal(SIGQUIT, oquit);
 	}
-	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
+	sigprocmask(SIG_SETMASK, aflag != -1 ? &emask : &oset,
+	    (sigset_t *) NULL);
 	prflags = go_on(aflag, TRUE);	/* the table is written: wait now */
 	if (prflags == 2 && locked) {
 	    /*

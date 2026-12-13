@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <pwd.h>
+#include <fcntl.h>
 #include "mach_dep.h"
 #include "rogue.h"
 #include "rogue.ext"
@@ -101,6 +102,7 @@ int amount, aflag;
 
     struct object *obj;
     char *packend, ch;
+    bool keep, locked = TRUE;
 
     if (!rg_result(amount, aflag, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
@@ -160,11 +162,18 @@ int amount, aflag;
 	    prflags = 1;
 	else if (strcmp(prbuf, "edit") == 0)
 	    prflags = 2;
+    /*
+     * The table is written back for a game the wizard has not played,
+     * or once the author or the wizard has edited it
+     */
+    keep = (!waswizard && aflag != -1) || prflags == 2;
+    if (keep)
+	locked = hold_sc(fd);
     encread((char *) top_ten, sizeof top_ten, fd);
     /*
      * Insert her in list if need be
      */
-    if (!waswizard) {
+    if (!waswizard && locked) {
 	for (scp = top_ten; scp < &top_ten[10]; scp++)
 	    if (amount > scp->sc_score)
 		break;
@@ -185,6 +194,9 @@ int amount, aflag;
 	    strcpy(scp->sc_date,gettime());
 	}
     }
+    if (!locked)
+	printf("\nThe score file was kept locked, and %s.\n",
+	    waswizard ? "is left as it is" : "this score is not in it");
     /*
      * Print the list.  It goes out through stdio, not curses, so a stop
      * here is the shell's: curses' would draw the game's screen again
@@ -237,12 +249,37 @@ int amount, aflag;
 		printf("\n");
 	}
     }
-    fseek(outf, 0L, 0);
     /*
      * Update the list file
      */
-    encwrite((char *) top_ten, sizeof top_ten, outf);
+    if (keep && locked) {
+	fseek(outf, 0L, 0);
+	encwrite((char *) top_ten, sizeof top_ten, outf);
+    }
     fclose(outf);
+}
+
+/*
+ * hold_sc:
+ *	Lock the score file.  The lock goes when the file is closed.
+ *	Return TRUE if the file could be locked.
+ */
+hold_sc(fd)
+int fd;
+{
+    reg int cnt;
+    struct flock fl;
+
+    fl.l_type = F_WRLCK;
+    fl.l_whence = SEEK_SET;
+    fl.l_start = 0;
+    fl.l_len = 0;
+    for (cnt = 0; fcntl(fd, F_SETLK, &fl) < 0; cnt++) {
+	if (cnt == 10)
+	    return FALSE;
+	sleep(1);
+    }
+    return TRUE;
 }
 
 total_winner()

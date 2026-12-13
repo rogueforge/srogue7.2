@@ -7,6 +7,7 @@
 
 #include <signal.h>
 #include <pwd.h>
+#include <fcntl.h>
 #include "mach_dep.h"
 #include "rogue.h"
 #ifdef BSD4_2
@@ -47,6 +48,12 @@ char **envp;
 	char *gamename;
 	int lowtime;
 	time_t now;
+
+	/*
+	 * open the score file while the game still has the privileges
+	 * it was installed with, and then give them up for good
+	 */
+	open_score();
 
 	/*
 	 * check for print-score option
@@ -316,6 +323,30 @@ char *s;
 	endwin();
 	printf("\r\n");
 	byebye(2);
+}
+
+/*
+ * open_score:
+ *	Open the score file, and give up set-id privileges for good
+ */
+open_score()
+{
+	int uid = getuid(), gid = getgid(), i;
+
+	/*
+	 * The score file must not take the place of stdin, stdout or
+	 * stderr, which what the game prints would then go into
+	 */
+	while ((i = open("/dev/null", O_RDWR)) >= 0 && i < 3)
+		continue;
+	if (i >= 3)
+		close(i);
+	scorefd = open(SCOREFILE, O_RDWR);
+	if ((setregid(gid, gid) < 0 || setreuid(uid, uid) < 0)
+	  && (getegid() != gid || geteuid() != uid)) {
+		perror("srogue");
+		exit(1);
+	}
 }
 
 /*

@@ -17,6 +17,7 @@ struct object *cur_armor = NULL;	/* the rogue's armor */
 struct object *cur_ring[2];		/* Which rings are being worn */
 struct trap traps[MAXTRAPS];		/* traps on this level */
 
+int scorefd = -1;			/* score file, opened while set-id */
 int level = 1;				/* What level rogue is on */
 int levcount = 0;			/* # of active mons this level */
 int trader = 0;				/* no. of purchases */

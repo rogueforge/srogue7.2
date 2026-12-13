@@ -49,7 +49,7 @@
 #define GSTARTFILE(f)			/* the file starts with the version */
 #define GFILES		file_name
 #define GSCORENAME	SCOREFILE	/* the score file */
-#define GSCOREFD	-1		/* which no file is kept open on */
+#define GSCOREFD	scorefd		/* and as main() opened it */
 #undef MAXSTR				/* in rogue.h the most strength */
 #define MAXSTR		LINLEN		/* here the size of a line or a name */
 

@@ -619,6 +619,7 @@ shell()
     while((pid = fork()) < 0)
 	sleep(1);
     if (pid == 0) {
+	close(scorefd);		/* the shell is not to write the scores */
 	setuid(getuid());	/* Set back to original user */
 	setgid(getgid());
 	signal(SIGINT, SIG_DFL);

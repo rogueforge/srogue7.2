@@ -129,8 +129,9 @@ int amount, aflag;
      * Open file and read list
      */
 
-    if ((fd = open(SCOREFILE, 2)) < 0)
+    if ((fd = scorefd) < 0)
 	return;
+    lseek(fd, 0L, 0);
     outf = fdopen(fd, "w");
 
     for (scp = top_ten; scp < &top_ten[10]; scp++) {

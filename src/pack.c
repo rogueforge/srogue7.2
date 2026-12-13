@@ -195,7 +195,7 @@ int type;
     else if (next(list) == NULL) {	/* only 1 item in list */
 	obj = OBJPTR(list);
 	sprintf(inv_temp, "a) %s", inv_name(obj, FALSE));
-	msg(inv_temp);
+	msg("%s", inv_temp);
 	return TRUE;
     }
     cnt = 0;

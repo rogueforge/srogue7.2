@@ -233,7 +233,11 @@ put_things()
 		    do {
 			item = new_thing(TRUE);
 			cur = OBJPTR(item);
-		    } while(cur->o_type == FOOD );
+			if (cur->o_type == FOOD) {
+			    discard(item);
+			    item = NULL;
+			}
+		    } while(item == NULL);
 		    attach(lvl_obj,item);
 		    cnt = 0;
 		    do {

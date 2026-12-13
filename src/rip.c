@@ -185,8 +185,13 @@ int amount, aflag;
 	}
     }
     /*
-     * Print the list
+     * Print the list.  It goes out through stdio, not curses, so a stop
+     * here is the shell's: curses' would draw the game's screen again
+     * when the game is continued.
      */
+#ifdef SIGTSTP
+    signal(SIGTSTP, SIG_DFL);
+#endif
     printf("\nTop Ten Adventurers:\nRank\tScore\tName\n");
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
 	if (scp->sc_score) {

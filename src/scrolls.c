@@ -174,9 +174,13 @@ read_scroll()
 			case ' ':
 			case STAIRS:
 			    if (mvwinch(mw, i, j) != ' ') {
+				reg struct linked_list *mitem;
 				reg struct thing *it;
 
-				it = THINGPTR(find_mons(i,j));
+				mitem = find_mons(i,j);
+				if (mitem == NULL)	/* lost monster */
+				    break;
+				it = THINGPTR(mitem);
 				if (it->t_oldch == ' ')
 				    it->t_oldch = nch;
 			    }

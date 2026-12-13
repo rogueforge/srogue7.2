@@ -324,11 +324,16 @@ again:
 	}
     }
     /*
-     * Update the list file once it has been edited
+     * Update the list file once it has been edited, with every signal
+     * held back until the whole table is written
      */
     if (keep && locked && prflags == 2) {
+	sigfillset(&set);
+	sigprocmask(SIG_BLOCK, &set, &oset);
 	fseek(outf, 0L, 0);
 	encwrite((char *) top_ten, sizeof top_ten, outf);
+	fflush(outf);
+	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
     }
     fclose(outf);
 }

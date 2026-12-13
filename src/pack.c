@@ -81,7 +81,7 @@ bool silent;
 	    msg("The scroll turns to dust as you pick it up.");
 	    detach(lvl_obj, item);
 	    discard(item);
-	    mvaddch(hero.y, hero.x, FLOOR);
+	    mvaddch(hero.y, hero.x, (roomin(&hero) == NULL ? PASSAGE : FLOOR));
 	    return FALSE;
 	}
 	else

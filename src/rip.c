@@ -75,6 +75,58 @@ reg char monst;
 }
 
 /*
+ * go_on:
+ *	Wait for the player under the last screens of the game: the
+ *	tombstone or the quit and then the pack, and, if leave is set,
+ *	for return once more.  Says whether the names or the edit were
+ *	asked for.
+ */
+static
+go_on(aflag, leave)
+int aflag;
+bool leave;
+{
+    struct object *obj;
+    char *packend, ch;
+
+    if(aflag == 0 || aflag == 1) {
+	if(aflag) packend = "when you chickened out";
+	     else packend = "at your untimely demise";
+	printf("[Hit return to continue]");
+	fflush(stdout);
+	getnstr(prbuf, LINLEN - 1);
+	wclear(hw);
+	wprintw(hw,"Contents of your pack %s:\n\n",packend);
+	idenpack();		/* identify all the pack */
+	scrollok(hw, TRUE);
+	for(ch='a' ; pack != NULL ; pack = next(pack) , ch++) {
+		obj = OBJPTR(pack);
+		wprintw(hw,"%c) %s\n",ch,inv_name(obj,FALSE));
+	}
+	wprintw(hw,"---   %d gold pieces   ---\n",purse);
+	draw(hw);
+    }
+    if (aflag == -1)
+	return 0;
+    endwin();
+    if (!leave)
+	return 0;
+    mvwaddstr(hw,LINES-1,0,"[Press return to continue]");
+    draw(hw);
+    fflush(stdout);
+    wgetnstr(hw, prbuf, LINLEN - 1);
+    wclear(cw);
+    draw(cw);
+    endwin();		/* the list is printed with stdio */
+    if (author() || wizard)
+	if (strcmp(prbuf, "names") == 0)
+	    return 1;
+	else if (strcmp(prbuf, "edit") == 0)
+	    return 2;
+    return 0;
+}
+
+/*
  * score -- figure score and post it.
  */
 
@@ -101,44 +153,27 @@ int amount, aflag;
     reg char *killer;
     static char *reason[] = {"Killed","Chickened out","A total winner"};
 
-    struct object *obj;
-    char *packend, ch;
-    bool keep, locked = TRUE;
+    bool keep, locked = TRUE, edit = FALSE, small;
     char *why = "was kept locked";
     struct rlimit lim;
+    sigset_t set, oset;
 
     if (!rg_result(amount, aflag, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGHUP, SIG_IGN);
     signal(SIGINT, byebye);
-    if(aflag == 0 || aflag == 1) {
-	if(aflag) packend = "when you chickened out";
-	     else packend = "at your untimely demise";
-	printf("[Hit return to continue]");
-	fflush(stdout);
-	getnstr(prbuf, LINLEN - 1);
-	wclear(hw);
-	wprintw(hw,"Contents of your pack %s:\n\n",packend);
-	idenpack();		/* identify all the pack */
-	scrollok(hw, TRUE);
-	for(ch='a' ; pack != NULL ; pack = next(pack) , ch++) {
-		obj = OBJPTR(pack);
-		wprintw(hw,"%c) %s\n",ch,inv_name(obj,FALSE));
-	}
-	wprintw(hw,"---   %d gold pieces   ---\n",purse);
-	draw(hw);
-    }
-    if (aflag != -1)
-	endwin();
     /*
      * Open file and read list
      */
 
-    if ((fd = scorefd) < 0)
+    if ((fd = scorefd) < 0) {
+	go_on(aflag, FALSE);
 	return;
+    }
     lseek(fd, 0L, 0);
     if ((outf = fdopen(fd, "w")) == NULL) {
 	close(fd);
+	go_on(aflag, FALSE);
 	return;
     }
 
@@ -153,30 +188,17 @@ int amount, aflag;
 	scp->sc_date[0] = NULL;
     }
 
-
-    if (aflag != -1) {
-	mvwaddstr(hw,LINES-1,0,"[Press return to continue]");
-	draw(hw);
-	fflush(stdout);
-	wgetnstr(hw, prbuf, LINLEN - 1);
-	wclear(cw);
-	draw(cw);
-	endwin();		/* the list is printed with stdio */
-    }
-    if (author() || wizard)
-	if (strcmp(prbuf, "names") == 0)
-	    prflags = 1;
-	else if (strcmp(prbuf, "edit") == 0)
-	    prflags = 2;
     /*
      * The table is written back for a game the wizard has not played,
-     * or once the author or the wizard has edited it, unless only part
-     * of it could be written
+     * and again once the author or the wizard has edited it, unless
+     * only part of it could be written
      */
-    keep = ((!waswizard && aflag != -1) || prflags == 2)
-      && !(getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < sizeof top_ten);
+    small = getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < sizeof top_ten;
+    keep = !waswizard && aflag != -1 && !small;
+again:
     if (keep)
 	locked = hold_sc(fd);
+    lseek(fd, 0L, 0);
     i = encread((char *) top_ten, sizeof top_ten, fd);
     if (i < 0 && locked) {	/* a table not read is not written */
 	locked = FALSE;
@@ -195,7 +217,7 @@ int amount, aflag;
     /*
      * Insert her in list if need be
      */
-    if (!waswizard && locked) {
+    if (!waswizard && locked && !edit) {
 	for (scp = top_ten; scp < &top_ten[10]; scp++)
 	    if (amount > scp->sc_score)
 		break;
@@ -216,16 +238,35 @@ int amount, aflag;
 	    strcpy(scp->sc_date,gettime());
 	}
     }
-    if (keep && locked && prflags != 2) {	/* not to be edited */
-	fseek(outf, 0L, 0);
-	encwrite((char *) top_ten, sizeof top_ten, outf);
-	fflush(outf);
+    if (!edit) {
+	/*
+	 * Update the list file, with every signal held back meanwhile,
+	 * and let go of it before waiting for the player
+	 */
+	sigfillset(&set);
+	sigprocmask(SIG_BLOCK, &set, &oset);
+	if (keep && locked) {
+	    fseek(outf, 0L, 0);
+	    encwrite((char *) top_ten, sizeof top_ten, outf);
+	    fflush(outf);
+	}
+	rel_sc(fd);
+	signal(SIGTERM, byebye);
+	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
+	prflags = go_on(aflag, TRUE);	/* the table is written: wait now */
+	if (prflags == 2 && locked) {
+	    /*
+	     * The list is to be edited: take it again, and keep it
+	     * locked until it is written back
+	     */
+	    edit = TRUE;
+	    keep = !small;
+	    goto again;
+	}
     }
-    if (prflags != 2)
-	rel_sc(fd);		/* before the list is printed */
     if (!locked)
 	printf("\nThe score file %s, and %s.\n", why,
-	    waswizard || aflag == -1 ? "is left as it is"
+	    waswizard || aflag == -1 || edit ? "is left as it is"
 	      : "this score is not in it");
     /*
      * Print the list.  It goes out through stdio, not curses, so a stop

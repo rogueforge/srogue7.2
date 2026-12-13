@@ -173,7 +173,17 @@ int amount, aflag;
       && !(getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < sizeof top_ten);
     if (keep)
 	locked = hold_sc(fd);
-    encread((char *) top_ten, sizeof top_ten, fd);
+    i = encread((char *) top_ten, sizeof top_ten, fd);
+    /*
+     * Keep the entries read whole that hold a score and one of the
+     * three flags, in the order they come, and take the rest for empty
+     */
+    for (scp = sc2 = top_ten; scp < &top_ten[10]; scp++)
+	if ((char *) (scp + 1) - (char *) top_ten <= i && scp->sc_score != 0
+	  && scp->sc_flags >= 0 && scp->sc_flags <= 2)
+	    *sc2++ = *scp;
+    while (sc2 < &top_ten[10])
+	sc2++->sc_score = 0;
     /*
      * Insert her in list if need be
      */

@@ -142,6 +142,8 @@ wghtchk()
 {
 	reg int dropchk, err = TRUE;
 	reg char ch;
+	reg struct linked_list *item;
+	reg struct object *obj;
 	int wghtchk();
 
 	inwhgt = TRUE;
@@ -154,6 +156,24 @@ wghtchk()
 		return;
 	    }
 	    extinguish(wghtchk);
+	    /*
+	     * Look for something that dropcheck() would let go of
+	     */
+	    for (item = pack; item != NULL; item = next(item)) {
+		obj = OBJPTR(item);
+		if (tradelev) {
+		    if (!o_on(obj,ISCURSED) || !o_on(obj,ISKNOW))
+			break;
+		}
+		else if (!o_on(obj,ISCURSED) || (obj != cur_armor
+		  && obj != cur_weapon && obj != cur_ring[LEFT]
+		  && obj != cur_ring[RIGHT]))
+		    break;
+	    }
+	    if (item == NULL) {		/* nothing can be dropped */
+		inwhgt = FALSE;
+		return;
+	    }
 	    msg("Your pack is too heavy for you");
 	    do {
 		dropchk = drop(NULL);

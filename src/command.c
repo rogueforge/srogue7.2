@@ -284,8 +284,10 @@ command()
 			    obj->o_hplus = 3;
 			    obj->o_dplus = 3;
 			    setoflg(obj,ISKNOW);
-			    add_pack(item, TRUE);
-			    cur_weapon = obj;
+			    if (add_pack(item, TRUE))
+				cur_weapon = obj;
+			    else
+				discard(item);
 			    /*
 			     * And his suit of armor
 			     */
@@ -297,8 +299,10 @@ command()
 			    obj->o_ac = -8;
 			    obj->o_count = 1;
 			    setoflg(obj,ISKNOW);
-			    cur_armor = obj;
-			    add_pack(item, TRUE);
+			    if (add_pack(item, TRUE))
+				cur_armor = obj;
+			    else
+				discard(item);
 			    nochange = FALSE;
 			}
 			otherwise :

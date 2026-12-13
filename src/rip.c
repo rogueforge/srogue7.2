@@ -222,9 +222,12 @@ int amount, aflag;
     printf("\nTop Ten Adventurers:\nRank\tScore\tName\n");
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
 	if (scp->sc_score && scp->sc_flags >= 0 && scp->sc_flags <= 2) {
-	    printf("%d\t%d\t%s: %s\t\t--> %s on level %d",(int)
-	 	(scp - top_ten) + 1,scp->sc_score,scp->sc_name,
-		scp->sc_date,reason[scp->sc_flags],scp->sc_level);
+	    printf("%d\t%d\t",(int) (scp - top_ten) + 1,scp->sc_score);
+	    prsafe(scp->sc_name, sizeof scp->sc_name);
+	    printf(": ");
+	    prsafe(scp->sc_date, sizeof scp->sc_date);
+	    printf("\t\t--> %s on level %d",
+		reason[scp->sc_flags],scp->sc_level);
 	    if (scp->sc_flags == 0) {
 		printf(" by a");
 		killer = killname(scp->sc_monster);
@@ -271,6 +274,20 @@ int amount, aflag;
 	encwrite((char *) top_ten, sizeof top_ten, outf);
     }
     fclose(outf);
+}
+
+/*
+ * prsafe:
+ *	Print a string from the score file, which ends where its room
+ *	does if not before, with a ? for whatever is not a printable
+ *	character or a newline, which ends each date.
+ */
+prsafe(s, n)
+reg char *s;
+reg int n;
+{
+    for (; n > 0 && *s != '\0'; n--, s++)
+	putchar(*s != '\n' && (*s < ' ' || *s > '~') ? '?' : *s);
 }
 
 /*

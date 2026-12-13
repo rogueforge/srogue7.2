@@ -296,13 +296,16 @@ reg int inf;
 	buff = start;
 	for (siz = size; siz > 0;) {
 	    rdsiz = read(inf,buff,(siz > 16384 ? 16384 : siz));
-	    if (rdsiz == -1 || rdsiz == 0)
+	    if (rdsiz == -1)
 		return rdsiz;
+	    if (rdsiz == 0)		/* the file ends early */
+		break;
 	    siz -= rdsiz;
 	    buff += rdsiz;
 	}
 
 	ep = encstr;
+	size -= siz;
 	siz = size;
 	while (siz--) {
 	    *start++ ^= *ep++;

@@ -210,6 +210,7 @@ reg struct magic_item *magic;
 reg int bound;
 {
 	reg struct magic_item *end;
+	reg int ch;
 
 	if (magic[bound - 1].mi_prob == 1000)
 		return;
@@ -218,7 +219,7 @@ reg int bound;
 		printf("%3d%% %s\n", magic->mi_prob, magic->mi_name);
 	printf("[hit RETURN to continue]");
 	fflush(stdout);
-	while (getchar() != '\n')
+	while ((ch = getchar()) != '\n' && ch != EOF)
 		continue;
 }
 

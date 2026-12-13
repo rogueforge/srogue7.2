@@ -100,7 +100,7 @@
 #define CTRL(ch) (ch & 0x1F)
 
 #define ALLOC(x) malloc((unsigned int) x)
-#define FREE(x) cfree((char *) x)
+#define FREE(x) free((char *) x)
 #define	EQSTR(a, b, c)	(strncmp(a, b, c) == 0)
 #define GOLDCALC (rnd(50 + 10 * level) + 2)
 #define ISMULT(type) (type == POTION || type == SCROLL || type == FOOD)

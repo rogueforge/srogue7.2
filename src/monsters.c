@@ -194,7 +194,7 @@ wanderer()
 	    continue;
 	rnd_pos(rp, &cp);
 	ch = mvwinch(stdscr, cp.y, cp.x);
-    } until(hr != rp && step_ok(ch));
+    } until(hr != rp && step_ok(ch) && find_mons(cp.y, cp.x) == NULL);
     item = new_item(sizeof *tp);
     new_monster(item, randmonster(TRUE,FALSE), &cp, FALSE);
     tp = THINGPTR(item);

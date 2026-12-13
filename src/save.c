@@ -13,7 +13,6 @@
 
 EXTCHAR version[], encstr[], *strerror();
 EXTCHAR *ctime();
-EXTBOOL _endwin;
 #include <errno.h>
 
 typedef struct stat STAT;
@@ -99,7 +98,9 @@ reg FILE *savef;
 	fstat(fileno(savef), &sbuf);
 	fwrite("junk", 1, 5, savef);
 	fseek(savef, 0L, 0);
+#ifdef notdef
 	_endwin = TRUE;
+#endif
 	encwrite(version,(unsigned int)(sbrk(0) - version), savef);
 	fclose(savef);
 }
@@ -181,6 +182,7 @@ char **envp;
 	    }
 	}
 	environ = envp;
+#ifdef notdef
 	if (!My_term && isatty(2)) {
 	    reg char	*sp;
 
@@ -192,6 +194,7 @@ char **envp;
 	}
 	else
 	    setterm(Def_term);
+#endif
 	strcpy(file_name, file);
 	setup();
 	clearok(curscr, TRUE);

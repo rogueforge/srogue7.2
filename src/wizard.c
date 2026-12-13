@@ -245,6 +245,7 @@ bool fscr;
     if (fscr)				/* let normal players know */
 	setoflg(obj,ISKNOW);
     obj->o_dplus = obj->o_hplus = 0;
+    obj->o_damage = obj->o_hurldmg = "0d0";
     obj->o_weight = 0;
     wh = obj->o_which;
     mpos = 0;

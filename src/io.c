@@ -5,6 +5,8 @@
  */
 
 #include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
 #include "rogue.h"
 #include "mach_dep.h"
 #include "rogue.ext"
@@ -142,12 +144,18 @@ char ch;
 readchar()
 {
     char c;
+    reg int cnt = 0;
 
     if (rg_replay(&c))
 	return c;
     fflush(stdout);
-    while (read(0, &c, 1) < 0)
-	continue;
+    for (errno = 0; read(0, &c, 1) <= 0; errno = 0)
+	if (errno == EINTR)
+	    continue;
+	else if (cnt++ > 100)	/* if we are getting infinite EOFs */
+	    auto_save();	/* end the game */
+	else if (errno == EAGAIN)
+	    fcntl(0, F_SETFL, fcntl(0, F_GETFL, 0) & ~O_NONBLOCK);
     rg_key(c);
     return c;
 }

@@ -14,14 +14,6 @@
 #undef NULL
 #define NULL	0
 
-#ifdef SYS3
-#define ERASE	_tty.c_cc[VERASE]
-#define KILL	_tty.c_cc[VKILL]
-#else !SYS3
-#define ERASE	_tty.sg_erase
-#define KILL	_tty.sg_kill
-#endif SYS3
-
 /*
  * Maximum number of different things
  */
@@ -589,5 +581,4 @@ extern WINDOW *cw, *hw, *mw;
 
 int msg(char *fmt, ...), addmsg(char *fmt, ...);
 
-/* stty waits for output to finish & then flushes input */
-#define flushout()	crmode();
+#define flushout()	flushinp()

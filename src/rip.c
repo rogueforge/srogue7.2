@@ -87,6 +87,7 @@ int aflag;
 bool leave;
 {
     struct object *obj;
+    struct linked_list *item;
     char *packend, ch;
 
     if(aflag == 0 || aflag == 1) {
@@ -99,8 +100,8 @@ bool leave;
 	wprintw(hw,"Contents of your pack %s:\n\n",packend);
 	idenpack();		/* identify all the pack */
 	scrollok(hw, TRUE);
-	for(ch='a' ; pack != NULL ; pack = next(pack) , ch++) {
-		obj = OBJPTR(pack);
+	for(ch='a', item = pack; item != NULL; item = next(item), ch++) {
+		obj = OBJPTR(item);
 		wprintw(hw,"%c) %s\n",ch,inv_name(obj,FALSE));
 	}
 	wprintw(hw,"---   %d gold pieces   ---\n",purse);

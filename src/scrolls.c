@@ -110,7 +110,7 @@ read_scroll()
 	     */
 	    {
 		reg int x, y;
-		reg bool appear = 0;
+		reg char appear = 0;
 		struct coord mp;
 
 		/*

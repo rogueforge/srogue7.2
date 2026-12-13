@@ -42,7 +42,7 @@ char **envp;
 	char *getpass(), *crypt();
 	char gamename[50];
 	int lowtime;
-	long now;
+	time_t now;
 
 	/*
 	 * check for print-score option
@@ -561,7 +561,7 @@ ucount()
  */
 holiday()
 {
-	long now;
+	time_t now;
 	struct tm *localtime();
 	reg struct tm *ntime;
 

@@ -253,7 +253,7 @@ gettime()
 {
 	register char *timeptr;
 	char *ctime();
-	long int now, time();
+	time_t now;
 
 	time(&now);		/* get current time */
 	timeptr = ctime(&now);	/* convert to string */

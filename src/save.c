@@ -11,10 +11,10 @@
 #include "rogue.h"
 #include "rogue.ext"
 
-EXTCHAR *sys_errlist[], version[], encstr[];
+EXTCHAR version[], encstr[], *strerror();
 EXTCHAR *ctime();
 EXTBOOL _endwin;
-EXTINT errno;
+#include <errno.h>
 
 typedef struct stat STAT;
 STAT sbuf;
@@ -56,7 +56,7 @@ gotfile:
 	setgid(getgid());
 	umask(022);
 	if ((savef = fopen(file_name, "w")) == NULL) {
-	    msg(sys_errlist[errno]);
+	    msg(strerror(errno));
 	    return FALSE;
 	}
 	/*

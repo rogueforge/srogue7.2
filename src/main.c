@@ -388,6 +388,10 @@ setup()
 		num_checks = 0;
 	}
 #endif
+	sprintf(prbuf, "%d", LINES);
+	setenv("LINES", prbuf, 1);
+	sprintf(prbuf, "%d", COLS);
+	setenv("COLUMNS", prbuf, 1);
 	crmode();				/* Cbreak mode */
 	noecho();				/* Echo off */
 }

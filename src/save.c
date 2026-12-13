@@ -82,8 +82,11 @@ gotfile:
 	 * write out encrpyted file (after a stat). The fwrite
 	 * is to force allocation of the buffer before the write.
 	 */
-	save_file(savef);
-	return TRUE;
+	if (save_file(savef))
+	    return TRUE;
+	unlink(file_name);
+	msg("Could not save game to file %s", file_name);
+	return FALSE;
 }
 
 /*
@@ -116,9 +119,12 @@ auto_save()
 save_file(savef)
 reg FILE *savef;
 {
+	reg int ok;
+	void (*xfsz)();
+
+#ifdef notdef
 	wclear(hw);
 	draw(hw);
-#ifdef notdef
 	fstat(fileno(savef), &sbuf);
 	fwrite("junk", 1, 5, savef);
 	fseek(savef, 0L, 0);
@@ -128,8 +134,20 @@ reg FILE *savef;
 	encwrite(version,(unsigned int)(sbrk(0) - version), savef);
 	fclose(savef);
 #else
-	rg_save(savef);
-	fclose(savef);
+	/*
+	 * A file grown past the limit on its size is a write that fails,
+	 * not the end of the game
+	 */
+	xfsz = signal(SIGXFSZ, SIG_IGN);
+	ok = rg_save(savef);
+	if (fclose(savef) != 0)
+	    ok = FALSE;
+	signal(SIGXFSZ, xfsz);
+	if (ok) {
+	    wclear(hw);
+	    draw(hw);
+	}
+	return ok;
 #endif
 }
 

@@ -20,6 +20,11 @@ bool post;
 	reg char ch;
 	struct coord traploc;
 
+	if (pl_on(ISHELD)) {	/* nothing holds him on the new level */
+		player.t_flags &= ~ISHELD;
+		fung_hit = 0;
+		monsters[mon_index('F')].m_stats.s_dmg = "000d0";
+	}
 	if (level > max_level)
 		max_level = level;
 	wclear(cw);

@@ -179,12 +179,14 @@ register char *str;
 	for (op = optlist; op < &optlist[NUM_OPTS]; op++) {
 	    if (EQSTR(str, op->o_name, len)) {
 		register char *start;
-		for (str = *sp ? sp + 1 : sp; *str == '='; str++)
+		char value[LINLEN];
+
+		for (str = sp; *str == '='; str++)
 		    continue;
-		for (sp = *str ? str + 1 : str; *sp && *sp != ','; sp++)
+		for (sp = str; *sp && *sp != ','; sp++)
 		    continue;
 		start = (char *) op->o_opt;
-		strucpy(start, str, (int)(sp - str));
+		strucpy(value, str, (int)(sp - str));
 		/*
 		 * A ~ is the home directory where the two fit together
 		 */
@@ -194,11 +196,19 @@ register char *str;
 		    for (str++; str < sp && *str == '/'; str++)
 			continue;
 		    strucpy(rest, str, (int)(sp - str));
-		    if (strlen(home) + strlen(rest) < LINLEN) {
-			strcpy(start, home);
-			strcat(start, rest);
+		    if (rest[0] == '\0')
+			value[0] = '\0';
+		    else if (strlen(home) + strlen(rest) < LINLEN) {
+			strcpy(value, home);
+			strcat(value, rest);
 		    }
 		}
+		/*
+		 * An option whose value comes to nothing is left as it
+		 * is, as if it had not been given
+		 */
+		if (value[0] != '\0')
+		    strcpy(start, value);
 	    }
 	}
 	/*

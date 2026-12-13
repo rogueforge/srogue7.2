@@ -166,7 +166,7 @@ command()
 			after = FALSE;
 		when 'v': msg("Super Rogue version %s.",release);
 		when CTRL('L') : after = FALSE; restscr(cw);
-		when CTRL('R') : after = FALSE; msg(huh);
+		when CTRL('R') : after = FALSE; msg("%s", huh);
 		when 'a': after = FALSE; prntstats(1);
 		when 'x': after = FALSE; prntstats(2);
 		when CTRL('B') : after = FALSE; prhwfile(BUGFILE);

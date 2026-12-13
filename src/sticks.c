@@ -187,12 +187,16 @@ bool gotdir;
 		item = find_mons(y, x);
 		tp = THINGPTR(item);
 		if (wh == WS_POLYMORPH) {
+		    reg struct linked_list *pitem;
+
 		    detach(mlist, item);
 		    oldch = tp->t_oldch;
 		    delta.y = y;
 		    delta.x = x;
+		    pitem = tp->t_pack;		/* it keeps what it carried */
 		    new_monster(item,monster=randmonster(FALSE,TRUE),
 			&delta,FALSE);
+		    tp->t_pack = pitem;
 		    if (!(tp->t_flags & ISRUN))
 			runto(&delta, &hero);
 		    if (isalpha(mvwinch(cw, y, x)))

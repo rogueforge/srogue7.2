@@ -104,6 +104,7 @@ int amount, aflag;
     struct object *obj;
     char *packend, ch;
     bool keep, locked = TRUE;
+    char *why = "was kept locked";
     struct rlimit lim;
 
     if (!rg_result(amount, aflag, monst))
@@ -177,6 +178,10 @@ int amount, aflag;
     if (keep)
 	locked = hold_sc(fd);
     i = encread((char *) top_ten, sizeof top_ten, fd);
+    if (i < 0 && locked) {	/* a table not read is not written */
+	locked = FALSE;
+	why = "could not be read";
+    }
     /*
      * Keep the entries read whole that hold a score and one of the
      * three flags, in the order they come, and take the rest for empty
@@ -219,8 +224,9 @@ int amount, aflag;
     if (prflags != 2)
 	rel_sc(fd);		/* before the list is printed */
     if (!locked)
-	printf("\nThe score file was kept locked, and %s.\n",
-	    waswizard ? "is left as it is" : "this score is not in it");
+	printf("\nThe score file %s, and %s.\n", why,
+	    waswizard || aflag == -1 ? "is left as it is"
+	      : "this score is not in it");
     /*
      * Print the list.  It goes out through stdio, not curses, so a stop
      * here is the shell's: curses' would draw the game's screen again

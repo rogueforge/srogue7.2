@@ -160,7 +160,7 @@ readchar()
 status(fromfuse)
 int fromfuse;
 {
-    register int oy, ox;
+    register int oy, ox, room;
     register char *pb;
     static char buf[LINLEN];
 
@@ -173,20 +173,27 @@ int fromfuse;
 
     nochange = TRUE;	/* assume no change until something changes it */
     getyx(cw, oy, ox);
-    sprintf(buf, "Level: %d  Gold: %-5d  Hp: %d(%d)  Str: %-2d",
+    snprintf(buf, sizeof buf, "Level: %d  Gold: %-5d  Hp: %d(%d)  Str: %-2d",
 	level, purse, pstats.s_hpt, max_hp, pstats.s_ef.a_str);
     pb = &buf[strlen(buf)];
-    sprintf(pb, "  Ac: %-2d  Exp: %d/%ld",
+    snprintf(pb, sizeof buf - (pb - buf), "  Ac: %-2d  Exp: %d/%ld",
 	cur_armor != NULL ? cur_armor->o_ac : pstats.s_arm, pstats.s_lvl,
 	pstats.s_exp);
-    mvwaddstr(cw, LINES - 1, 0, buf);
+    /*
+     * Show no more than fits, and leave the last column, the corner
+     * of the screen, alone
+     */
+    room = COLS - 1 - strlen(buf);
+    if (room < 0)
+	room = 0;
+    mvwaddnstr(cw, LINES - 1, 0, buf, COLS - 1);
     switch (hungry_state) {
 	case F_HUNGRY:
-	    waddstr(cw, "  Hungry");
+	    waddnstr(cw, "  Hungry", room);
 	when F_WEAK:
-	    waddstr(cw, "  Weak");
+	    waddnstr(cw, "  Weak", room);
 	when F_FAINT:
-	    waddstr(cw, "  Fainting");
+	    waddnstr(cw, "  Fainting", room);
     }
     wclrtoeol(cw);
     wmove(cw, oy, ox);

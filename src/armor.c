@@ -13,7 +13,7 @@
  */
 wear()
 {
-	reg struct linked_list *item;
+	reg struct linked_list *item, *ip;
 	reg struct object *obj;
 
 	if (cur_armor != NULL) {
@@ -29,6 +29,10 @@ wear()
 		return;
 	}
 	waste_time();
+	for (ip = pack; ip != NULL && ip != item; ip = next(ip))
+		continue;
+	if (ip == NULL)
+		return;
 	msg("Wearing %s.", armors[obj->o_which].a_name);
 	cur_armor = obj;
 	setoflg(obj,ISKNOW);

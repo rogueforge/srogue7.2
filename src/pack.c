@@ -186,7 +186,7 @@ int type;
     reg struct object *obj;
     reg char ch;
     reg int cnt;
-    char inv_temp[LINLEN];
+    char inv_temp[2 * LINLEN + 4];
 
     if (list == NULL) {			/* empty list */
 	msg(type == 0 ? "Empty handed." : "Nothing appropriate.");

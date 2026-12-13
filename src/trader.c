@@ -151,7 +151,7 @@ sell_it()
 	reg struct linked_list *item;
 	reg struct object *obj;
 	reg int wo, ch;
-	char buff[LINLEN];
+	char buff[2 * LINLEN + 8];
 
 	if (!open_market())		/* after selling hours */
 	    return;

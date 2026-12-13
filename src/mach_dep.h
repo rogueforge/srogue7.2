@@ -7,7 +7,9 @@
 /*
  * where scorefile should live
  */
+#ifndef SCOREFILE
 #define SCOREFILE	"/usr/sheriff/jpo/games/lib/rogue_roll7.2"
+#endif
 
 /*
  * Where the "debug" will print its stuff

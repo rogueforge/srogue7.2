@@ -301,7 +301,7 @@ bool gotdir;
 		    for (m1=tp->t_pos.x-1 ; m1 <= tp->t_pos.x+1 ; m1++) {
 			for(m2=tp->t_pos.y-1 ; m2<=tp->t_pos.y+1 ; m2++) {
 			    ch = winat(m2,m1);
-			    if (step_ok(ch) && ch != PLAYER) {
+			    if (step_ok(ch) && (m1 != hero.x || m2 != hero.y)) {
 				mp.x = m1;	/* create it */
 				mp.y = m2;
 				titem = new_item(sizeof(struct thing));

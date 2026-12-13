@@ -58,7 +58,6 @@ char **envp;
 	}
 
 	strcpy(gamename,argv[0]);	/* save the game's name */	
-	savetty();			/* save tty params */
 
 	if(argc >= 2 && strcmp(argv[1], "-s") == 0) {
 		waswizard = TRUE;
@@ -299,7 +298,8 @@ char *s;
 byebye(how)
 int how;
 {
-	resetty();		/* restore tty params */
+	if (!isendwin())	/* curses gives the terminal back */
+		endwin();
 	exit(how);		/* exit like flag says */
 }
 

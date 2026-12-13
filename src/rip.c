@@ -149,6 +149,7 @@ int amount, aflag;
 	wgetnstr(hw, prbuf, LINLEN - 1);
 	wclear(cw);
 	draw(cw);
+	endwin();		/* the list is printed with stdio */
     }
     if (author() || wizard)
 	if (strcmp(prbuf, "names") == 0)

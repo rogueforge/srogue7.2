@@ -11,6 +11,12 @@
 #define reg register
 #endif
 
+/*
+ * curses' unctrl(), for the low seven bits of a character, as
+ * the table in the curses library was read
+ */
+#define unctrl(ch)	unctrl((ch) & 0177)
+
 #undef NULL
 #define NULL	0
 

@@ -30,6 +30,7 @@
 #define MAXOBJ		9	/* max goodies on each level */	
 #define MAXPACK		23	/* max things this hero can carry */
 #define MAXTRAPS	10	/* max traps per level */
+#define MAXTELE		10000	/* tries to find a place to teleport to */
 #define MAXMONS		52	/* max available monsters */
 #define MONRANGE	20	/* max # of monsters avail each level */
 #define AMLEVEL		30	/* earliest level that amulet can appear */

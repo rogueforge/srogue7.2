@@ -228,7 +228,7 @@ read_scroll()
 
 		cur_room = roomin(&hero);
 		rm = teleport();
-		if (cur_room != &rooms[rm])
+		if (rm >= 0 && cur_room != &rooms[rm])
 		    s_know[S_TELEP] = TRUE;
 	    }
 	when S_ENCH:

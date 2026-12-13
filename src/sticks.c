@@ -170,7 +170,7 @@ bool gotdir;
 	case WS_MINVIS:
 	{
 	    reg char monster, oldch;
-	    reg int rm;
+	    reg int rm, cnt;
 
 	    y = hero.y;
 	    x = hero.x;
@@ -216,7 +216,13 @@ bool gotdir;
 		}
 		else {
 		    if(wh == WS_TELAWAY) {
+			cnt = 0;
 			do {
+			    if (cnt++ >= MAXTELE) {	/* nowhere to go */
+				tp->t_pos.y = y;
+				tp->t_pos.x = x;
+				break;
+			    }
 			    rm = rnd_room();
 			    rnd_pos(&rooms[rm], &tp->t_pos);
 			} until(winat(tp->t_pos.y, tp->t_pos.x) == FLOOR

@@ -158,6 +158,7 @@ int amount, aflag;
     char *why = "was kept locked";
     struct rlimit lim;
     sigset_t set, oset;
+    void (*oquit)();
 
     if (!rg_result(amount, aflag, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
@@ -196,6 +197,10 @@ int amount, aflag;
      */
     small = getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < sizeof top_ten;
     keep = !waswizard && aflag != -1 && !small;
+    if (aflag != -1) {		/* an ending: no ^C or ^\ until it is kept */
+	signal(SIGINT, SIG_IGN);
+	oquit = signal(SIGQUIT, SIG_IGN);
+    }
 again:
     if (keep)
 	locked = hold_sc(fd);
@@ -253,6 +258,10 @@ again:
 	}
 	rel_sc(fd);
 	signal(SIGTERM, byebye);
+	if (aflag != -1) {
+	    signal(SIGINT, byebye);
+	    signal(SIGQUIT, oquit);
+	}
 	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
 	prflags = go_on(aflag, TRUE);	/* the table is written: wait now */
 	if (prflags == 2 && locked) {

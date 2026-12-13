@@ -46,6 +46,7 @@ command()
 	    waswizard = TRUE;
 	if (no_command <= 0) {
 	    no_command = 0;
+	    nocmdcnt = 0;
 	    if (running)
 		ch = runch;
 	    else if (count)
@@ -60,6 +61,7 @@ command()
 	else
 	    ch = ' ';
 	if(no_command > 0) {
+	    nocmdcnt++;
 	    if (--no_command <= 0)
 		msg("You can move again.");	
 	}

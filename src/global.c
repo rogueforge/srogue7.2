@@ -27,6 +27,7 @@ int mpos = 0;				/* Where cursor is on top line */
 int ntraps;				/* Number of traps on this level */
 int no_move = 0;			/* Number of turns held in place */
 int no_command = 0;			/* Number of turns asleep */
+int nocmdcnt = 0;			/* Turns in a row he could not move */
 int inpack = 0;				/* Number of things in pack */
 int max_hp = 0;				/* Player's max hit points */
 int total = 0;				/* Total dynamic memory bytes */

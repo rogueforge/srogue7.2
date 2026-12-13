@@ -149,6 +149,8 @@ reg struct thing *mp;
 		     * The gaze of the floating eye hypnotizes you
 		     */
 		    if (pl_off(ISBLIND) && no_command <= 0) {
+			if (nocmdcnt > BORE_LEVEL)
+			    death(mp->t_type);
 			no_command = rnd(15) + 10;
 			msg("You are transfixed");
 		    }

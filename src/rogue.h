@@ -174,6 +174,7 @@
 #define SLEEPTIME	5
 #define HEALTIME	30
 #define HOLDTIME	2
+#define BORE_LEVEL	50		/* turns a floating eye may hold him */
 #define STPOS		0
 #define WANDERTIME	70
 #define BEFORE		1

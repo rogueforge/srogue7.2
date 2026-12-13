@@ -359,8 +359,10 @@ quit()
     /*
      * Reset the signal in case we got here via an interrupt
      */
+#ifdef notdef
     if (signal(SIGINT, quit) != quit)
 	mpos = 0;
+#endif
     msg("Really quit?");
     draw(cw);
     if (lower(readchar()) == 'y') {
@@ -371,7 +373,9 @@ quit()
 	byebye(0);
     }
     else {
+#ifdef notdef
 	signal(SIGINT, quit);
+#endif
 	wmove(cw, 0, 0);
 	wclrtoeol(cw);
 	draw(cw);
@@ -606,6 +610,7 @@ shell()
     if (pid == 0) {
 	setuid(getuid());	/* Set back to original user */
 	setgid(getgid());
+	signal(SIGINT, SIG_DFL);
 	execl(sh == NULL ? "/bin/sh" : sh, "shell", "-i", (char *) 0);
 	perror("No shelly");
 	byebye(-1);
@@ -615,7 +620,9 @@ shell()
 	signal(SIGQUIT, SIG_IGN);
 	while (wait(&ret_status) != pid)
 	    continue;
+#ifdef notdef
 	signal(SIGINT, quit);
+#endif
 	signal(SIGQUIT, endit);
 	printf("\n[Press return to continue]");
 	noecho();

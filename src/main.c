@@ -371,7 +371,11 @@ setup()
 	signal(SIGPIPE, auto_save);
 	signal(SIGTERM, auto_save);
 	signal(SIGQUIT, endit);
+#ifdef notdef
 	signal(SIGINT,quit);
+#else
+	signal(SIGINT, SIG_IGN);
+#endif
 
 #ifdef brokenSIGTSTP
 	signal(SIGTSTP, tstp);

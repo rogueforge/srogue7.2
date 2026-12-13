@@ -208,6 +208,13 @@ int amount, aflag;
 	    strcpy(scp->sc_date,gettime());
 	}
     }
+    if (keep && locked && prflags != 2) {	/* not to be edited */
+	fseek(outf, 0L, 0);
+	encwrite((char *) top_ten, sizeof top_ten, outf);
+	fflush(outf);
+    }
+    if (prflags != 2)
+	rel_sc(fd);		/* before the list is printed */
     if (!locked)
 	printf("\nThe score file was kept locked, and %s.\n",
 	    waswizard ? "is left as it is" : "this score is not in it");
@@ -267,9 +274,9 @@ int amount, aflag;
 	}
     }
     /*
-     * Update the list file
+     * Update the list file once it has been edited
      */
-    if (keep && locked) {
+    if (keep && locked && prflags == 2) {
 	fseek(outf, 0L, 0);
 	encwrite((char *) top_ten, sizeof top_ten, outf);
     }
@@ -311,6 +318,22 @@ int fd;
 	sleep(1);
     }
     return TRUE;
+}
+
+/*
+ * rel_sc:
+ *	Let go of the lock on the score file.
+ */
+rel_sc(fd)
+int fd;
+{
+    struct flock fl;
+
+    fl.l_type = F_UNLCK;
+    fl.l_whence = SEEK_SET;
+    fl.l_start = 0;
+    fl.l_len = 0;
+    fcntl(fd, F_SETLK, &fl);
 }
 
 total_winner()

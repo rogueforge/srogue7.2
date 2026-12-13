@@ -1,0 +1,123 @@
+#
+# Makefile for building Super-Rogue 7.2 with gcc or clang on Linux
+#
+# CFLAGS may be replaced, with a distribution's own flags for one.
+# REQUIRED comes after it, so that nothing in CFLAGS undoes it, and
+# lets the compiler build the 1982 source as it stands:
+#
+#   -std=gnu89
+#	The source is C from before the 1989 standard: old-style
+#	function definitions, functions called without being declared
+#	and types left to default to int.  Later standards do not
+#	allow these.
+#   -w
+#	Silence the warnings that style draws.
+#   -DSYS3
+#	The source builds for 4.2BSD, with -DBSD4_2, or for System III,
+#	with -DSYS3.  The System III version takes the date from
+#	<time.h> and looks for a character in a string with strrchr(),
+#	as the C library does today.
+#   -fsigned-char
+#	The source keeps the characters of the map and of the keys
+#	typed in a char, and takes it that a char can be negative, as
+#	it could on the machines of 1982.  On ARM and several other
+#	machines it cannot unless the compiler is told.
+#   -fwrapv
+#	The source takes it that signed arithmetic wraps around when
+#	it overflows, as it did on the machines of 1982.  gcc
+#	otherwise assumes that it never overflows.
+#   -fno-strict-aliasing
+#	At -O2 gcc assumes that pointers to different types never
+#	point at the same storage.  The source was written before
+#	that rule.
+#   -D_FILE_OFFSET_BITS=64
+#	On a 32-bit system stat() otherwise fails for a file whose
+#	inode number does not fit in 32 bits.
+#
+# gcc and clang do not take all the same flags, and not every version
+# of either takes them all, so each of these is used only if $(CC)
+# accepts it:
+#
+#   -Wno-error=return-type
+#	Functions with no declared type return without a value,
+#	which clang makes an error.
+#   -Wno-error=incompatible-function-pointer-types
+#	Signal handlers are functions with no declared type, which
+#	makes them int and not void.  clang makes that an error too.
+#   -Wno-error=incompatible-pointer-types
+#	gcc from version 14 makes that an error as well.
+#   -Wno-error=int-conversion
+#	Strings are ended by storing NULL in a char, which clang and
+#	gcc from version 14 make an error.
+#
+# SCOREFILE says where the scores are kept.  It is
+# ~/.local/srogue7.2/scorefile unless it is given on the make line,
+# and make writes $(HOME) out when it builds, as open() does not
+# know ~.  Set it empty to go by mach_dep.h's place for it.  No
+# scores are kept if the file is not there; 'make -f Makefile.linux
+# install' makes it, empty.
+#
+# crypt(), which checks the wizard's password, is in libcrypt.
+#
+# A saved game holds the keys the game was played with, and restoring
+# it plays them back.  A srogue whose game has changed since may refuse
+# it as out of date.
+#
+# The Makefile beside this one is the one the game came with, which
+# builds with the compiler and the xstr of 4.2BSD.
+#
+CC=	gcc
+CFLAGS=	-O2 -g
+SCOREFILE= $(HOME)/.local/srogue7.2/scorefile
+SF=	$(if $(SCOREFILE),-DSCOREFILE='"$(SCOREFILE)"')
+REQUIRED= -std=gnu89 -w -DSYS3 -fsigned-char -fwrapv \
+	-fno-strict-aliasing -D_FILE_OFFSET_BITS=64 \
+	$(ACCEPTED) $(SF) $(DEFS)
+accepts= $(shell $(CC) -Werror $(1) -E -x c /dev/null >/dev/null 2>&1 \
+	&& echo $(1))
+ACCEPTED:= $(call accepts,-Wno-error=return-type) \
+	$(call accepts,-Wno-error=incompatible-function-pointer-types) \
+	$(call accepts,-Wno-error=incompatible-pointer-types) \
+	$(call accepts,-Wno-error=int-conversion)
+CRLIB=	-lcurses
+CRYPTLIB= -lcrypt
+HDRS=	rogue.h rogue.ext mach_dep.h
+OBJS=	vers.o global.o armor.o chase.o command.o daemon.o daemons.o \
+	disply.o encumb.o fight.o init.o io.o list.o main.o misc.o \
+	monsters.o move.o new_level.o options.o pack.o passages.o \
+	potions.o pstats.o rg.o rings.o rip.o rooms.o save.o scrolls.o \
+	sticks.o things.o trader.o weapons.o wizard.o
+
+srogue: $(OBJS)
+	$(CC) $(CFLAGS) $(REQUIRED) $(LDFLAGS) -o srogue $(OBJS) $(CRLIB) $(CRYPTLIB)
+
+.c.o:
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(REQUIRED) -c $<
+
+$(OBJS): $(HDRS)
+
+#
+# 'make -f Makefile.linux check' builds check/srogue with the address
+# sanitizer.  That srogue stops with a report on any read or write
+# outside an array and on any use of freed memory.
+#
+.PHONY: check
+check:
+	mkdir -p check
+	cd check && ln -sf ../*.c ../*.h ../rogue.ext ../Makefile.linux . && \
+	$(MAKE) -f Makefile.linux srogue \
+	    DEFS="-fsanitize=address -fno-omit-frame-pointer"
+
+#
+# 'make -f Makefile.linux install' makes the directory the score file
+# goes in, and the score file itself, empty, if it is not there yet.
+#
+.PHONY: install
+install:
+	@test -n "$(SCOREFILE)" || { echo "SCOREFILE is not set"; exit 1; }
+	mkdir -p "$(dir $(SCOREFILE))"
+	test -f "$(SCOREFILE)" || : > "$(SCOREFILE)"
+
+clean:
+	rm -f $(OBJS) srogue
+	rm -rf check

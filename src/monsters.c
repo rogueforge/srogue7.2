@@ -18,10 +18,19 @@ randmonster(wander,baddie)
 bool wander;
 bool baddie;		/* TRUE when from a polymorph stick */
 {
-	reg int i, oktocreate;
+	reg int i, oktocreate, cnt = 0;
 
 	if(baddie) {
 	    while(1) {			/* do until return */
+		if (cnt++ == 100) {	/* take the first one left */
+		    for (i = 0; i < MAXMONS; i++)
+			if (monsters[i].m_lev.l_lev >= 0 &&
+			   monsters[i].m_lev.h_lev >= 0)
+			    break;
+		    if (i == MAXMONS)	/* none: as lev_mon() does */
+			i = 1;		/* bats 'B' */
+		    return(i < (MAXMONS / 2) ? i + 'A' : i + 'a' - (MAXMONS/2));
+		}
 		i = rnd(MAXMONS);	/* pick ANY monster */
 
 		/*
@@ -53,6 +62,16 @@ bool baddie;		/* TRUE when from a polymorph stick */
 		     */
 		    if (!wander || mtlev[i]->m_lev.d_wand)
 			oktocreate = TRUE;
+		}
+		if (!oktocreate && ++cnt > 500) {
+		    /*
+		     * Genocide has left none here that will do:
+		     * take any that is left, or a bat
+		     */
+		    for (i = 0; i < levcount; i++)
+			if (mtlev[i] != NULL)
+			    return(mtlev[i]->m_show);
+		    return(monsters[1].m_show);
 		}
 	} while(!oktocreate);
 	return(mtlev[i]->m_show);	/* get the char of the monster */

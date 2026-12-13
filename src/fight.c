@@ -648,6 +648,7 @@ bool pr;
 {
     reg struct thing *tp;
     reg struct linked_list *pitem, *nexti;
+    struct coord here;
     int notfight();
 
     nochange = FALSE;
@@ -699,17 +700,17 @@ bool pr;
      * Empty the monsters pack
      */
     pitem = tp->t_pack;
+    here = tp->t_pos;
     /*
      * Get rid of the monster.
      */
-    remove_mon(&tp->t_pos, item);
+    remove_mon(&here, item);
     while (pitem != NULL) {
 	reg struct object *obj;
 
-	nexti = next(tp->t_pack);
+	nexti = next(pitem);
 	obj = OBJPTR(pitem);
-	obj->o_pos = tp->t_pos;
-	detach(tp->t_pack, pitem);
+	obj->o_pos = here;
 	fall(pitem, FALSE);
 	pitem = nexti;
     }

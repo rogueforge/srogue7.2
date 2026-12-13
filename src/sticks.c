@@ -87,6 +87,7 @@ bool gotdir;
 	    chg_hpt(-roll(5,6),FALSE,5);
 	    ws_know[WS_PYRO] = TRUE;
 	    del_pack(item);		/* throw it away */
+	    return;
 	when WS_HUNGER: {
 	    struct linked_list *ip; struct object *eobj;
 	    food_left /= 3;

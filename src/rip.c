@@ -104,6 +104,7 @@ int amount, aflag;
 
     if (!rg_result(amount, aflag, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
+    signal(SIGHUP, SIG_IGN);
     signal(SIGINT, byebye);
     if(aflag == 0 || aflag == 1) {
 	if(aflag) packend = "when you chickened out";

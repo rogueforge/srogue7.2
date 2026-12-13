@@ -153,6 +153,10 @@ char **envp;
 	    printf("\nERROR: screen size too small\n");
 	    byebye(1);
 	}
+	if (LINES > NUMLINES)		/* the top left of a bigger screen */
+	    LINES = NUMLINES;
+	if (COLS > NUMCOLS)
+	    COLS = NUMCOLS;
 	setup();
 	/*
 	 * Set up windows

@@ -568,6 +568,8 @@ struct object {
 extern WINDOW *cw, *hw, *mw;
 
 #define LINLEN	80			/* length of buffers */
+#define NUMLINES	25		/* the most of a screen the game */
+#define NUMCOLS		80		/* plays on */
 
 #define EXTLKL	extern struct linked_list
 #define EXTTHG	extern struct thing

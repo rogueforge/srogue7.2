@@ -315,6 +315,18 @@ genocide()
 	if (mp->t_type == c)
 	    remove_mon(&mp->t_pos, ip);
     }
+    if (pl_on(ISHELD) && (c == 'F' || c == 'd')) {
+	for (ip = mlist; ip; ip = next(ip)) {
+	    mp = THINGPTR(ip);
+	    if (mp->t_type == 'F' || mp->t_type == 'd')
+		break;
+	}
+	if (ip == NULL) {		/* nothing holds him now */
+	    player.t_flags &= ~ISHELD;
+	    fung_hit = 0;
+	    monsters[mon_index('F')].m_stats.s_dmg = "000d0";
+	}
+    }
     i = mon_index(c);			/* get index to monster */
     monsters[i].m_lev.l_lev = -1;	/* get rid of it */
     monsters[i].m_lev.h_lev = -1;

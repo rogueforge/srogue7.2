@@ -14,6 +14,7 @@
 #include <sys/types.h>
 #include <pwd.h>
 #include <fcntl.h>
+#include <sys/resource.h>
 #include "mach_dep.h"
 #include "rogue.h"
 #include "rogue.ext"
@@ -103,6 +104,7 @@ int amount, aflag;
     struct object *obj;
     char *packend, ch;
     bool keep, locked = TRUE;
+    struct rlimit lim;
 
     if (!rg_result(amount, aflag, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
@@ -164,9 +166,11 @@ int amount, aflag;
 	    prflags = 2;
     /*
      * The table is written back for a game the wizard has not played,
-     * or once the author or the wizard has edited it
+     * or once the author or the wizard has edited it, unless only part
+     * of it could be written
      */
-    keep = (!waswizard && aflag != -1) || prflags == 2;
+    keep = ((!waswizard && aflag != -1) || prflags == 2)
+      && !(getrlimit(RLIMIT_FSIZE, &lim) == 0 && lim.rlim_cur < sizeof top_ten);
     if (keep)
 	locked = hold_sc(fd);
     encread((char *) top_ten, sizeof top_ten, fd);

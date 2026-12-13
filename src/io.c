@@ -60,13 +60,32 @@ addmsg(char *fmt, ...)
  */
 endmsg()
 {
+    register char *sp, *cp;
+    register int mlen = strlen(morestr);
+    char buf[BUFSIZ];
+
+    cp = buf;
+    for (sp = msgbuf; *sp != '\0' && cp < &buf[BUFSIZ - 8]; sp++)
+	if (*sp == '\t')
+	    do
+		*cp++ = ' ';
+	    while ((cp - buf) % 8 != 0);
+	else if (*sp < ' ' || *sp > '~')
+	    *cp++ = '?';
+	else
+	    *cp++ = *sp;
+    *cp = '\0';
+    strcpy(msgbuf, buf);
+    newpos = strlen(msgbuf);
     strcpy(huh, msgbuf);
     if (mpos)
     {
-	mvwaddstr(cw, 0, mpos, morestr);
+	mvwaddstr(cw, 0, mpos > COLS - mlen ? COLS - mlen : mpos, morestr);
 	draw(cw);
 	wait_for(' ');
     }
+    if (newpos > COLS - 1)
+	msgbuf[newpos = COLS - 1] = '\0';
     mvwaddstr(cw, 0, 0, msgbuf);
     wclrtoeol(cw);
     draw(cw);

@@ -345,12 +345,27 @@ int fd;
     fcntl(fd, F_SETLK, &fl);
 }
 
+/*
+ * endwait:
+ *	A hangup or a terminate under the winner's screens ends the
+ *	wait there
+ */
+int endsig;
+
+static
+endwait(sig)
+int sig;
+{
+    endsig = sig;
+}
+
 total_winner()
 {
     reg struct linked_list *item;
     reg struct object *obj;
     reg int worth, oldpurse, wh, cnt;
     reg char c;
+    struct sigaction sa;
 
     clear();
     addstr("                                                               \n");
@@ -368,6 +383,11 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0,spacemsg);
     refresh();
+    sa.sa_handler = endwait;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGHUP, &sa, (struct sigaction *) NULL);
+    sigaction(SIGTERM, &sa, (struct sigaction *) NULL);
     rg_space();
     clear();
     mvaddstr(0, 0, "   Worth  Item");
@@ -384,12 +404,17 @@ total_winner()
 	    cnt = 1;
 	    mvaddstr(LINES - 1, 0, morestr);
 	    refresh();
-	    rg_space();
+	    if (endsig == 0)
+		rg_space();
 	    clear();
 	}
     }
     mvprintw(cnt + 1,0,"---  %5d  Gold Pieces  ---",oldpurse);
     refresh();
+    if (endsig != 0) {		/* no one is there to press return */
+	close(0);
+	open("/dev/null", O_RDONLY);
+    }
     score(purse, 2, 0);
     byebye(0);
 }

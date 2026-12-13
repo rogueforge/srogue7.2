@@ -74,6 +74,8 @@
 #define GAMOUNT		int		/* what score() is given */
 #define GFAULT(m)	FALSE		/* a fault in the game */
 #define GDEAD		(pstats.s_hpt <= 0)	/* not to be given back */
+extern int endsig;			/* a signal ended the winner's wait */
+#define GSPACEDONE	(endsig != 0)
 
 /* The random numbers: where they have got to */
 typedef unsigned short GRAND[3];

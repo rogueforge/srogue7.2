@@ -215,7 +215,8 @@ char **envp;
 	else
 	    setterm(Def_term);
 #endif
-	strcpy(file_name, file);
+	if (strlen(file) < LINLEN)
+		strcpy(file_name, file);
 #ifdef notdef
 	setup();
 	clearok(curscr, TRUE);

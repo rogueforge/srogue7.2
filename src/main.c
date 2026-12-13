@@ -44,7 +44,7 @@ char **envp;
 	bool alldone;
 	char wpt;
 	char *getpass(), *crypt();
-	char gamename[50];
+	char *gamename;
 	int lowtime;
 	time_t now;
 
@@ -60,7 +60,7 @@ char **envp;
 		exit(0);
 	}
 
-	strcpy(gamename,argv[0]);	/* save the game's name */	
+	gamename = argv[0];		/* the game's name */
 
 	if(argc >= 2 && strcmp(argv[1], "-s") == 0) {
 		waswizard = TRUE;
@@ -87,22 +87,36 @@ char **envp;
 	 * get home and options from environment
 	 */
 	if ((env = getenv("HOME")) != NULL)
-		strcpy(home, env);
+		strncpy(home, env, LINLEN);
 	else if ((pw = getpwuid(getuid())) != NULL)
-		strcpy(home, pw->pw_dir);
+		strncpy(home, pw->pw_dir, LINLEN);
 	else
 		home[0] = '\0';
-	strcat(home, "/");
-	strcpy(file_name, home);
+	/*
+	 * A home directory too long to hold with its slash is taken as
+	 * none: cut short, it would name another
+	 */
+	if (home[LINLEN - 2] != '\0')
+		home[0] = '\0';
+	else
+		strcat(home, "/");
 	ptr = FIND(gamename,'/');
-	if(ptr == NULL) {	/* not the full path here */
-		strcat(file_name,gamename);
-	}
-	else {		/* get basename from full path name */
+	if(ptr == NULL)		/* not the full path here */
+		ptr = gamename;
+	else			/* get basename from full path name */
 		++ptr;
+	/*
+	 * The save file is the game's name with .save after it, in the
+	 * home directory where there is room for that.  A name too long
+	 * for file_name[] leaves no save file named: S asks for one.
+	 */
+	file_name[0] = '\0';
+	if (strlen(ptr) + sizeof ".save" <= LINLEN) {
+		if (strlen(home) + strlen(ptr) + sizeof ".save" <= LINLEN)
+			strcpy(file_name, home);
 		strcat(file_name,ptr);
+		strcat(file_name,".save");
 	}
-	strcat(file_name,".save");
 
 	if((env = getenv("ROGUEOPTS")) != NULL)
 		parse_opts(env);

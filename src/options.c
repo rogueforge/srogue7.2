@@ -179,9 +179,9 @@ register char *str;
 	for (op = optlist; op < &optlist[NUM_OPTS]; op++) {
 	    if (EQSTR(str, op->o_name, len)) {
 		register char *start;
-		for (str = sp + 1; *str == '='; str++)
+		for (str = *sp ? sp + 1 : sp; *str == '='; str++)
 		    continue;
-		for (sp = str + 1; *sp && *sp != ','; sp++)
+		for (sp = *str ? str + 1 : str; *sp && *sp != ','; sp++)
 		    continue;
 		start = (char *) op->o_opt;
 		strucpy(start, str, (int)(sp - str));

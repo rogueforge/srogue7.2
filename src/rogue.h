@@ -96,9 +96,8 @@
 #define on(thing, flag) (((thing).t_flags & flag) != 0)
 #define off(thing, flag) (((thing).t_flags & flag) == 0)
 
-#ifndef BSD4_2
-#define CTRL(ch) ('ch' & 0x1F)	/* 4.2 defines this in <sys/ttychars.h> */
-#endif				/* which is included by <curses.h> */
+#undef CTRL
+#define CTRL(ch) (ch & 0x1F)
 
 #define ALLOC(x) malloc((unsigned int) x)
 #define FREE(x) cfree((char *) x)

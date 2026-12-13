@@ -109,9 +109,9 @@ reg struct thing *mp;
      */
 
     if(pl_on(ISETHREAL))	/* ehtereal players cant be hit */
-	return;
+	return 0;
     if(mp->t_flags & ISPARA)	/* paralyzed monsters */
-	return;
+	return 0;
     running = FALSE;
     quiet = 0;
     isfight = TRUE;
@@ -194,6 +194,7 @@ reg struct thing *mp;
 		    if (purse != lastpurse)
 			msg("Your purse feels lighter");
 		    remove_mon(&mp->t_pos,find_mons(mp->t_pos.y,mp->t_pos.x));
+		    mp = NULL;
 		}
 		when 'N': {
 		    reg struct linked_list *list, *steal;
@@ -219,6 +220,7 @@ reg struct thing *mp;
 			    break;
 			remove_mon(&mp->t_pos,
 			       find_mons(mp->t_pos.y,mp->t_pos.x));
+			mp = NULL;
 			if (sobj->o_count > 1 && sobj->o_group == 0) {
 				reg int oc;
 				oc = sobj->o_count--;
@@ -323,10 +325,11 @@ reg struct thing *mp;
      * it is.
      */
 
-    if (on(*mp, ISREGEN) && rnd(100) < 40)
+    if (mp != NULL && on(*mp, ISREGEN) && rnd(100) < 40)
 	mp->t_stats.s_hpt++;
     flushout();			/* flush type ahead */
     count = 0;
+    return (mp == NULL ? -1 : 0);
 }
 
 

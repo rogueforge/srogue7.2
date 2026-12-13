@@ -15,16 +15,19 @@ struct coord ch_ret;			/* Where chasing takes you */
  */
 runners()
 {
-    reg struct linked_list *item;
+    reg struct linked_list *item, *nextitem;
     reg struct thing *tp;
 
-    for (item = mlist; item != NULL; item = next(item)) {
+    for (item = mlist; item != NULL; item = nextitem) {
 	tp = THINGPTR(item);
+	nextitem = next(item);
 	if (off(*tp, ISHELD) && on(*tp, ISRUN)) {
 	    if (off(*tp, ISSLOW) || tp->t_turn)
-		do_chase(tp);
+		if (do_chase(tp) == -1)
+		    continue;
 	    if (on(*tp, ISHASTE))
-		do_chase(tp);
+		if (do_chase(tp) == -1)
+		    continue;
 	    tp->t_turn ^= TRUE;
 	}
     }
@@ -74,14 +77,13 @@ reg struct thing *th;
     if (!chase(th, &this)) {
 	if (ce(this, hero)) {
 	    isfight = TRUE;
-	    attack(th);
-	    return;
+	    return attack(th);
 	}
 	else if (!(th->t_flags & (ISSTUCK | ISPARA)))
 	    stoprun = TRUE;
     }
     else if ((th->t_flags & (ISSTUCK | ISPARA)))
-	return;				/* if paralyzed or stuck */
+	return 0;			/* if paralyzed or stuck */
     mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
     sch = mvwinch(cw, ch_ret.y, ch_ret.x);
     if (rer != NULL && (rer->r_flags & ISDARK) && sch == FLOOR
@@ -101,6 +103,7 @@ reg struct thing *th;
      */
     if (stoprun && ce(th->t_pos, *(th->t_dest)))
 	th->t_flags &= ~ISRUN;
+    return 0;
 }
 
 

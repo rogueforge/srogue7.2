@@ -7,6 +7,10 @@
 #include <stdarg.h>
 #include "curses.h"
 
+#ifndef reg
+#define reg register
+#endif
+
 #undef NULL
 #define NULL	0
 

@@ -258,7 +258,8 @@ command()
 			    struct linked_list *item;
 
 			    item = get_item("charge", STICK);
-			    if (item != NULL) {
+			    if (item != NULL
+			      && (OBJPTR(item))->o_type == STICK) {
 				(OBJPTR(item))->o_charges = 10000;
 				msg("");
 			    }

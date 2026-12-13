@@ -85,7 +85,9 @@ char **envp;
 	 * Check to see if he is a wizard
 	 */
 	if(argc >= 2 && strcmp(argv[1],"-w") == 0)
-		if(strcmp(PASSWD,crypt(getpass("Wizard's password: "),SALT)) == 0)	{
+		if((env = getpass("Wizard's password: ")) != NULL
+		  && (env = crypt(env, SALT)) != NULL
+		  && strcmp(PASSWD, env) == 0) {
 		    wizard = TRUE;
 		    argv++;
 		    argc--;

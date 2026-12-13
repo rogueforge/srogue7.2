@@ -413,5 +413,5 @@ passwd()
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
-    return (strcmp(PASSWD, crypt(buf, SALT)) == 0);
+    return ((sp = crypt(buf, SALT)) != NULL && strcmp(PASSWD, sp) == 0);
 }

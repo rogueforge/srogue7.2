@@ -312,8 +312,10 @@ genocide()
     for (ip = mlist; ip; ip = nip) {
 	mp = THINGPTR(ip);
 	nip = next(ip);
-	if (mp->t_type == c)
+	if (mp->t_type == c) {
+	    free_list(mp->t_pack);
 	    remove_mon(&mp->t_pos, ip);
+	}
     }
     if (pl_on(ISHELD) && (c == 'F' || c == 'd')) {
 	for (ip = mlist; ip; ip = next(ip)) {

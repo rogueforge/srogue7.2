@@ -195,6 +195,7 @@ reg struct thing *mp;
 			purse = 0;
 		    if (purse != lastpurse)
 			msg("Your purse feels lighter");
+		    free_list(mp->t_pack);
 		    remove_mon(&mp->t_pos,find_mons(mp->t_pos.y,mp->t_pos.x));
 		    mp = NULL;
 		}
@@ -220,6 +221,7 @@ reg struct thing *mp;
 			sobj = OBJPTR(steal);
 			if (o_on(sobj,ISPROT))
 			    break;
+			free_list(mp->t_pack);
 			remove_mon(&mp->t_pos,
 			       find_mons(mp->t_pos.y,mp->t_pos.x));
 			mp = NULL;

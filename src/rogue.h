@@ -4,6 +4,7 @@
  * @(#)rogue.h	7.0	(Bell Labs)	10/08/82
  */
 
+#include <stdarg.h>
 #include "curses.h"
 
 #undef NULL
@@ -581,6 +582,8 @@ extern WINDOW *cw, *hw, *mw;
 #define EXTINT	extern int
 #define EXTBOOL	extern bool
 #define EXTCHAR	extern char
+
+int msg(char *fmt, ...), addmsg(char *fmt, ...);
 
 /* stty waits for output to finish & then flushes input */
 #define flushout()	crmode();

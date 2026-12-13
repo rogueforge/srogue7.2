@@ -19,10 +19,10 @@ static int newpos = 0;
 
 
 /*VARARGS1*/
-msg(fmt, args)
-char *fmt;
-int args;
+msg(char *fmt, ...)
 {
+    va_list ap;
+
     /*
      * if the string is "", just clear the line
      */
@@ -36,18 +36,22 @@ int args;
     /*
      * otherwise add to the message and flush it out
      */
-    doadd(fmt, &args);
+    va_start(ap, fmt);
+    doadd(fmt, ap);
+    va_end(ap);
     endmsg();
 }
 
 /*
  * add things to the current message
  */
-addmsg(fmt, args)
-char *fmt;
-int args;
+addmsg(char *fmt, ...)
 {
-    doadd(fmt, &args);
+    va_list ap;
+
+    va_start(ap, fmt);
+    doadd(fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -72,24 +76,12 @@ endmsg()
 
 doadd(fmt, args)
 char *fmt;
-int *args;
+va_list args;
 {
-    extern FILE *_pfile;
-    static FILE junk;
-
     /*
      * Do the printf into buf
      */
-    junk._flag = _IOWRT + _IOSTRG;
-    junk._ptr = &msgbuf[newpos];
-    junk._cnt = 32767;
-#ifdef SYS3
-    _pfile = &junk;
-    _print(fmt, &args);
-#else !SYS3
-    _doprnt(fmt, args, &junk);
-#endif SYS3
-    putc('\0', &junk);
+    vsprintf(&msgbuf[newpos], fmt, args);
     newpos = strlen(msgbuf);
 }
 

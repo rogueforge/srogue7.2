@@ -356,5 +356,5 @@ char
 lower(c)
 char c;
 {
-	return (isupper(c) ? c - 'A' + 'a' : c);
+	return (isupper((unsigned char) c) ? c - 'A' + 'a' : c);
 }

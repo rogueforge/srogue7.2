@@ -224,7 +224,7 @@ bool fscr;
 		    msg("");
 		    return;
 		}
-	    } until (isalpha(ch));
+	    } until (isalpha((unsigned char) ch));
 	}
     }
     if (thiswin == hw)			/* restore screen if need be */
@@ -334,7 +334,7 @@ makemons()
 		msg("");
 		return;
 	    }
-	} until(isalpha(ch));
+	} until(isalpha((unsigned char) ch));
 	oktomake = FALSE;
 	for (x = hero.x - 1 ; x <= hero.x + 1 ; x++) {	
 	    for (y = hero.y - 1 ; y <= hero.y + 1 ; y++) {

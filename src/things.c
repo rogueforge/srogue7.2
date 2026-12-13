@@ -187,6 +187,7 @@ struct linked_list *item;
     }
     else {
 	ll = item;
+	ch = mvwinch(stdscr, hero.y, hero.x);
     }
     op = OBJPTR(ll);
     if (!dropcheck(op))

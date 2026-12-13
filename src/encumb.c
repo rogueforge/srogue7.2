@@ -146,6 +146,8 @@ wghtchk()
 	reg struct object *obj;
 	int wghtchk();
 
+	if (inwhgt)		/* busy in waste_time() or here */
+	    return;
 	inwhgt = TRUE;
 	if (pstats.s_pack > pstats.s_carry) {
 	    ch = mvwinch(stdscr, hero.y, hero.x);
